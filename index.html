@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f4">
+  <title>Wellnote — Your health, in one place</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #20332d;
+      --muted: #788780;
+      --green: #2f6957;
+      --green-dark: #204d40;
+      --green-soft: #e7f0eb;
+      --paper: #fff;
+      --canvas: #f5f7f4;
+      --line: #e8ece8;
+      --amber: #ab7740;
+      --shadow: 0 12px 40px rgba(34, 57, 48, .055);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); min-width: 320px; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding: 27px 17px 18px; background: #fff; border-right: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 10px; margin-bottom: 41px; font-size: 19px; font-weight: 720; letter-spacing: -.5px; }
+    .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 12px; color: #fff; background: var(--green); }
+    .brand-mark svg { width: 19px; height: 19px; }
+    .nav-label { padding: 0 11px; margin: 0 0 9px; color: #9aa49f; font-size: 10px; font-weight: 700; letter-spacing: 1.15px; text-transform: uppercase; }
+    .nav { display: grid; gap: 5px; }
+    .nav button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 12px; border: 0; border-radius: 9px; color: #66746d; background: transparent; text-align: left; font-size: 13px; font-weight: 560; }
+    .nav button:hover { color: var(--green-dark); background: #f5f8f6; }
+    .nav button.active { color: var(--green-dark); background: var(--green-soft); font-weight: 670; }
+    .nav svg { width: 17px; height: 17px; flex: none; }
+    .side-note { margin-top: auto; padding: 14px; border: 1px solid #e8eee9; border-radius: 12px; background: #fafcfb; }
+    .side-note-title { display: flex; align-items: center; gap: 7px; color: var(--green-dark); font-size: 11px; font-weight: 700; }
+    .side-note-title svg { width: 15px; height: 15px; }
+    .side-note p { margin: 8px 0 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .side-foot { padding: 14px 10px 0; color: #9aa49f; font-size: 10px; }
+    main { min-width: 0; }
+    .topbar { height: 72px; display: flex; align-items: center; justify-content: space-between; padding: 0 5.2%; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.72); }
+    .breadcrumb { color: var(--muted); font-size: 12px; }
+    .breadcrumb strong { color: var(--ink); font-weight: 650; }
+    .top-actions { display: flex; align-items: center; gap: 12px; }
+    .local-badge { display: inline-flex; align-items: center; gap: 7px; color: #697970; font-size: 11px; }
+    .local-badge span { width: 7px; height: 7px; border-radius: 50%; background: #55a47a; }
+    .avatar { display: grid; place-items: center; width: 33px; height: 33px; border-radius: 50%; color: var(--green-dark); background: #e6eee8; font-size: 11px; font-weight: 700; }
+    .content { width: min(1110px, 100%); margin: 0 auto; padding: 37px 5.2% 55px; }
+    .page { display: none; }
+    .page.active { display: block; animation: appear .18s ease-out; }
+    @keyframes appear { from { opacity: .5; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+    .eyebrow { margin: 0 0 9px; color: var(--green); font-size: 10px; font-weight: 750; letter-spacing: 1.15px; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(25px, 3vw, 32px); line-height: 1.2; letter-spacing: -1.05px; font-weight: 660; }
+    .intro { margin: 9px 0 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+    .heading-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; margin-bottom: 27px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 39px; padding: 0 15px; border: 1px solid transparent; border-radius: 8px; font-size: 11px; font-weight: 680; transition: background .15s, transform .15s; }
+    .button:hover { transform: translateY(-1px); }
+    .button svg { width: 15px; height: 15px; }
+    .button-primary { color: #fff; background: var(--green); box-shadow: 0 3px 7px rgba(47,105,87,.14); }
+    .button-primary:hover { background: var(--green-dark); }
+    .button-light { color: #46564e; border-color: #e5eae6; background: #fff; }
+    .button-light:hover { background: #f8faf8; }
+    .cards { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin: 0 0 21px; }
+    .stat-card, .panel { border: 1px solid var(--line); border-radius: 12px; background: var(--paper); box-shadow: var(--shadow); }
+    .stat-card { min-height: 125px; padding: 17px 18px; }
+    .stat-top { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 11px; font-weight: 560; }
+    .stat-icon { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; color: var(--green); background: #edf4ef; }
+    .stat-icon svg { width: 15px; height: 15px; }
+    .stat-value { margin-top: 13px; font-size: 23px; font-weight: 670; letter-spacing: -.7px; }
+    .stat-caption { margin-top: 3px; color: #909b95; font-size: 10px; }
+    .dashboard-grid { display: grid; grid-template-columns: minmax(0,1.58fr) minmax(245px,.92fr); gap: 15px; }
+    .panel { padding: 20px; }
+    .panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .panel-title { margin: 0; font-size: 13px; font-weight: 680; }
+    .panel-subtitle { margin: 5px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .select { padding: 7px 25px 7px 9px; border: 1px solid #e7ece8; border-radius: 7px; color: #5b6d63; background: #fff; font-size: 10px; }
+    .chart-wrap { height: 205px; margin-top: 17px; }
+    .chart-wrap svg { width: 100%; height: 100%; overflow: visible; }
+    .chart-empty { height: 205px; display: grid; place-content: center; text-align: center; color: var(--muted); }
+    .chart-empty svg { width: 33px; height: 33px; margin: 0 auto 10px; color: #93aa9c; }
+    .chart-empty strong { color: #54645b; font-size: 11px; }
+    .chart-empty span { margin-top: 5px; font-size: 10px; }
+    .chart-grid { stroke: #edf0ed; stroke-width: 1; }
+    .chart-line { fill: none; stroke: #4a8a6c; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .chart-area { fill: url(#chartFill); }
+    .chart-dot { fill: #fff; stroke: #4a8a6c; stroke-width: 2; }
+    .chart-text { fill: #929d97; font: 10px system-ui, sans-serif; }
+    .focus-panel { padding-bottom: 14px; }
+    .focus-item { display: flex; align-items: flex-start; gap: 11px; padding: 14px 0; border-bottom: 1px solid #eff1ef; }
+    .focus-item:last-child { border-bottom: 0; }
+    .focus-symbol { flex: none; width: 29px; height: 29px; display: grid; place-items: center; border-radius: 9px; color: #648270; background: #edf3ee; font-size: 11px; font-weight: 700; }
+    .focus-item strong { display: block; margin: 1px 0 4px; font-size: 11px; font-weight: 650; }
+    .focus-item p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.55; }
+    .section-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 28px 0 12px; }
+    .section-row h2 { margin: 0; font-size: 14px; font-weight: 670; }
+    .text-button { padding: 5px 0; border: 0; color: var(--green); background: transparent; font-size: 10px; font-weight: 670; }
+    .text-button:hover { color: var(--green-dark); text-decoration: underline; }
+    .result-list { overflow: hidden; border: 1px solid var(--line); border-radius: 11px; background: #fff; }
+    .result-row { display: grid; grid-template-columns: minmax(130px,1.4fr) minmax(100px,.8fr) minmax(90px,.8fr) minmax(80px,.65fr); align-items: center; gap: 10px; padding: 13px 17px; border-bottom: 1px solid #eff1ef; font-size: 11px; }
+    .result-row:last-child { border-bottom: 0; }
+    .result-row.header { color: #8b9690; background: #fbfcfb; font-size: 9px; font-weight: 700; letter-spacing: .45px; text-transform: uppercase; }
+    .result-name { font-weight: 650; }
+    .result-value { color: #45554c; font-weight: 620; }
+    .result-detail { display: block; margin-top: 4px; color: #89958e; font-size: 9px; font-weight: 450; line-height: 1.45; }
+    .result-date, .result-lab { color: var(--muted); }
+    .empty-row { padding: 21px; color: var(--muted); text-align: center; font-size: 11px; }
+    .privacy-strip { display: flex; align-items: flex-start; gap: 10px; margin-top: 18px; padding: 13px 15px; border-radius: 9px; color: #6b796f; background: #edf3ef; font-size: 10px; line-height: 1.65; }
+    .privacy-strip svg { flex: none; width: 15px; height: 15px; margin-top: 1px; color: var(--green); }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 9px; margin: 0 0 14px; }
+    .filter-row .select { min-width: 145px; }
+    .empty-state { padding: 55px 20px; text-align: center; }
+    .empty-icon { width: 48px; height: 48px; display: grid; place-items: center; margin: 0 auto 15px; border-radius: 15px; color: var(--green); background: var(--green-soft); }
+    .empty-icon svg { width: 22px; height: 22px; }
+    .empty-state h2 { margin: 0; font-size: 15px; font-weight: 670; }
+    .empty-state p { max-width: 350px; margin: 8px auto 17px; color: var(--muted); font-size: 11px; line-height: 1.7; }
+    .report-card { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+    .file-icon { width: 37px; height: 37px; display: grid; place-items: center; border-radius: 10px; color: #a45649; background: #fbefec; }
+    .file-icon svg { width: 18px; height: 18px; }
+    .report-info { min-width: 0; flex: 1; }
+    .report-info strong { display: block; overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+    .report-info span { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .report-actions { display: flex; gap: 7px; }
+    .icon-button { width: 31px; height: 31px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 7px; color: #718078; background: white; }
+    .icon-button:hover { color: var(--green); background: #f7faf8; }
+    .icon-button svg { width: 14px; height: 14px; }
+    .summary-sheet { max-width: 760px; padding: 27px; }
+    .summary-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+    .summary-top h2 { margin: 0; font-size: 16px; }
+    .summary-top p { margin: 5px 0 0; color: var(--muted); font-size: 10px; }
+    .summary-group { margin-top: 22px; }
+    .summary-group h3 { margin: 0 0 9px; color: var(--green); font-size: 10px; letter-spacing: .65px; text-transform: uppercase; }
+    .summary-note { margin-top: 23px; padding: 15px; border-radius: 9px; background: #f7f9f7; }
+    .summary-note h3 { margin: 0 0 8px; font-size: 11px; }
+    .summary-note p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.75; }
+    .data-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 19px; }
+    .disclaimer { margin-top: 22px; padding: 14px 15px; border-left: 3px solid #c59b63; border-radius: 4px 8px 8px 4px; color: #726b5b; background: #fbf8f1; font-size: 10px; line-height: 1.7; }
+    .dialog-backdrop { position: fixed; z-index: 4; inset: 0; display: none; place-items: center; padding: 18px; background: rgba(26,42,35,.38); }
+    .dialog-backdrop.open { display: grid; }
+    .dialog { width: min(490px, 100%); max-height: 90vh; overflow-y: auto; padding: 24px; border-radius: 14px; background: #fff; box-shadow: 0 24px 70px rgba(24,43,33,.2); }
+    .dialog-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 20px; }
+    .dialog-head h2 { margin: 0; font-size: 17px; }
+    .dialog-head p { margin: 5px 0 0; color: var(--muted); font-size: 10px; }
+    .close-button { border: 0; color: #819087; background: transparent; font-size: 23px; line-height: 1; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+    .field { display: grid; gap: 6px; }
+    .field.full { grid-column: 1/-1; }
+    .field label { color: #53645a; font-size: 10px; font-weight: 650; }
+    .field input, .field select, .field textarea { width: 100%; padding: 10px 11px; border: 1px solid #e0e7e2; border-radius: 7px; outline: 0; color: var(--ink); background: #fff; font-size: 11px; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: #6e9a80; box-shadow: 0 0 0 3px rgba(82,137,104,.11); }
+    .field textarea { min-height: 72px; resize: vertical; }
+    .field-hint { color: #929c96; font-size: 9px; line-height: 1.5; }
+    .form-error { display: none; margin: 12px 0 0; color: #a63e39; font-size: 10px; }
+    .form-error.visible { display: block; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+    .toast { position: fixed; z-index: 6; right: 22px; bottom: 22px; max-width: calc(100vw - 44px); padding: 12px 16px; border-radius: 9px; color: white; background: #294e40; box-shadow: var(--shadow); font-size: 11px; opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .2s, transform .2s; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .mobile-nav { display: none; }
+    @media (max-width: 820px) {
+      .shell { grid-template-columns: 210px minmax(0,1fr); }
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .content { padding-left: 4%; padding-right: 4%; }
+      .topbar { padding: 0 4%; }
+    }
+    @media (max-width: 620px) {
+      .shell { display: block; padding-bottom: 62px; }
+      .sidebar { display: none; }
+      .topbar { height: 58px; }
+      .content { padding: 27px 17px 38px; }
+      .heading-row { align-items: flex-start; }
+      .heading-row > .button { flex: none; padding: 0 10px; }
+      .cards { gap: 8px; }
+      .stat-card { min-height: 109px; padding: 12px 11px; }
+      .stat-top { align-items: flex-start; gap: 5px; font-size: 9px; }
+      .stat-icon { width: 25px; height: 25px; }
+      .stat-value { margin-top: 11px; font-size: 19px; }
+      .stat-caption { font-size: 9px; }
+      .panel { padding: 15px; }
+      .result-row { grid-template-columns: minmax(100px,1.2fr) minmax(82px,.85fr) minmax(70px,.7fr); gap: 7px; padding: 12px 10px; font-size: 10px; }
+      .result-row > :last-child { display: none; }
+      .result-row.header > :last-child { display: none; }
+      .mobile-nav { position: fixed; z-index: 3; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: repeat(4,1fr); height: 62px; border-top: 1px solid var(--line); background: #fff; }
+      .mobile-nav button { display: grid; place-content: center; justify-items: center; gap: 3px; border: 0; color: #788780; background: white; font-size: 9px; }
+      .mobile-nav button.active { color: var(--green); font-weight: 700; }
+      .mobile-nav svg { width: 17px; height: 17px; }
+      .local-badge { font-size: 0; }
+      .local-badge span { width: 8px; height: 8px; }
+      .summary-sheet { padding: 17px; }
+    }
+    @media print {
+      body { background: #fff; }
+      .sidebar, .topbar, .mobile-nav, .heading-row, .data-actions, .privacy-strip, .toast, .button, .disclaimer { display: none !important; }
+      .shell { display: block; }
+      .content { width: 100%; padding: 0; }
+      .page { display: none !important; }
+      #page-visit { display: block !important; }
+      #page-visit > .eyebrow, #page-visit > h1, #page-visit > .intro { display: none; }
+      .summary-sheet { max-width: none; padding: 0; border: 0; box-shadow: none; }
+      .panel { border: 0; box-shadow: none; }
+      .result-list { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-8-4.4-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.6-8 11-8 11Z"/><path d="M8 12h2l1.2-2.2L13 15l1.2-3H16"/></svg>
+        </span>
+        Wellnote
+      </div>
+      <p class="nav-label">Workspace</p>
+      <nav class="nav" aria-label="Main navigation">
+        <button class="active" data-page="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="14" width="8" height="7" rx="1.5"/></svg>Overview</button>
+        <button data-page="results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 5-6"/></svg>Lab results</button>
+        <button data-page="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>Reports</button>
+        <button data-page="visit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 3H5a2 2 0 0 0-2 2v16h18V5a2 2 0 0 0-2-2h-3"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M8 12h8M8 16h6"/></svg>Visit summary</button>
+      </nav>
+      <div class="side-note">
+        <div class="side-note-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>Your data stays yours</div>
+        <p>Saved in this browser only. Nothing is sent to a server. This isn't encrypted—use a device you trust.</p>
+      </div>
+      <div class="side-foot">A clearer picture, together.</div>
+    </aside>
+    <main>
+      <header class="topbar">
+        <div class="breadcrumb">My health <span aria-hidden="true">/</span> <strong id="crumb">Overview</strong></div>
+        <div class="top-actions"><div class="local-badge"><span></span>Saved on this device</div><div class="avatar" aria-label="Your health workspace">YN</div></div>
+      </header>
+      <div class="content">
+        <section class="page active" id="page-overview">
+          <div class="heading-row">
+            <div><p class="eyebrow">Your health, in one place</p><h1>A clearer picture over time.</h1><p class="intro">Keep your lab results together, notice changes, and bring a useful summary to your next appointment.</p></div>
+            <button class="button button-primary" data-add><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Add a result</button>
+          </div>
+          <div class="cards">
+            <article class="stat-card"><div class="stat-top"><span>Results saved</span><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 5-6"/></svg></span></div><div class="stat-value" id="stat-count">0</div><div class="stat-caption">Across all your lab visits</div></article>
+            <article class="stat-card"><div class="stat-top"><span>Markers tracked</span><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div><div class="stat-value" id="stat-markers">0</div><div class="stat-caption">Distinct test types recorded</div></article>
+            <article class="stat-card"><div class="stat-top"><span>Last updated</span><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2v4m8-4v4M3 10h18"/><rect x="3" y="4" width="18" height="18" rx="2"/></svg></span></div><div class="stat-value" id="stat-updated" style="font-size:18px">—</div><div class="stat-caption">Date of your latest result</div></article>
+          </div>
+          <div class="dashboard-grid">
+            <article class="panel">
+              <div class="panel-head"><div><h2 class="panel-title">Your trends</h2><p class="panel-subtitle">A personal timeline of the results you record</p></div><select id="trend-select" class="select" aria-label="Choose a marker to chart"><option value="">Choose a marker</option></select></div>
+              <div id="chart-holder"></div>
+            </article>
+            <article class="panel focus-panel">
+              <div class="panel-head"><div><h2 class="panel-title">A note for your care</h2><p class="panel-subtitle">Helpful context to bring to a conversation</p></div></div>
+              <div class="focus-item"><span class="focus-symbol">01</span><div><strong>Your results, your context</strong><p>Lab ranges can differ. Keep the report's units and reference range with each value.</p></div></div>
+              <div class="focus-item"><span class="focus-symbol">02</span><div><strong>Look at the whole picture</strong><p>Your clinician can explain what a change means for you and your treatment.</p></div></div>
+              <div class="focus-item"><span class="focus-symbol">03</span><div><strong>Bring the original report</strong><p>Use your visit summary as a companion—not a replacement—for source reports.</p></div></div>
+            </article>
+          </div>
+          <div class="section-row"><h2>Recent results</h2><button class="text-button" data-go="results">View all results →</button></div>
+          <div id="recent-results"></div>
+          <div class="privacy-strip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span><strong>Private by design:</strong> your entries stay in this browser on this device. They are not encrypted, synced, or backed up. Export a copy if you need one, and avoid shared devices.</span></div>
+        </section>
+
+        <section class="page" id="page-results">
+          <div class="heading-row"><div><p class="eyebrow">Your health record</p><h1>Lab results</h1><p class="intro">Bring values from different labs into one timeline. Keep each result's original units and reference range.</p></div><button class="button button-primary" data-add><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Add a result</button></div>
+          <div class="filter-row"><select id="result-filter" class="select" aria-label="Filter results by marker"><option value="">All markers</option></select><select id="sort-order" class="select" aria-label="Sort results"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></div>
+          <div id="all-results"></div>
+          <div class="disclaimer">Wellnote organizes information you enter; it does not interpret results or tell you whether a value is normal. Reference ranges and clinical meaning depend on the lab and your individual situation. Ask your clinician about your results.</div>
+        </section>
+
+        <section class="page" id="page-reports">
+          <div class="heading-row"><div><p class="eyebrow">Your source documents</p><h1>Reports</h1><p class="intro">Keep the original report handy alongside the values you add to your timeline.</p></div><label class="button button-primary" for="report-upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m-4 4 4-4 4 4"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Add a report</label><input id="report-upload" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" multiple hidden></div>
+          <div class="panel" style="margin-bottom:15px"><div class="panel-head"><div><h2 class="panel-title">Reading a report</h2><p class="panel-subtitle">Automatic text or value extraction is not available yet. Review your report and enter the numbers yourself.</p></div></div><div class="privacy-strip" style="margin-top:14px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span>Report files are opened locally in this tab and aren't uploaded. For privacy, file attachments are not retained after you close or reload this tab. The filename is saved on this device.</span></div></div>
+          <div class="section-row"><h2>Added this session</h2><span id="report-count" style="color:var(--muted);font-size:10px">0 files</span></div>
+          <div id="report-list"></div>
+        </section>
+
+        <section class="page" id="page-visit">
+          <div class="heading-row"><div><p class="eyebrow">Ready for your appointment</p><h1>Visit summary</h1><p class="intro">A simple overview to print or save as PDF and take along to your clinician.</p></div><button class="button button-primary" id="print-summary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>Print or save PDF</button></div>
+          <div class="panel summary-sheet" id="summary-sheet"></div>
+          <div class="disclaimer">This summary is generated from information you entered and may be incomplete. Check it against your original reports and discuss results with your clinician.</div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <button class="active" data-page="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="14" width="8" height="7" rx="1.5"/></svg>Overview</button>
+    <button data-page="results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 5-6"/></svg>Results</button>
+    <button data-page="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>Reports</button>
+    <button data-page="visit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 3H5a2 2 0 0 0-2 2v16h18V5a2 2 0 0 0-2-2h-3"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M8 12h8M8 16h6"/></svg>Visit</button>
+  </nav>
+
+  <div class="dialog-backdrop" id="result-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+    <form class="dialog" id="result-form">
+      <div class="dialog-head"><div><h2 id="dialog-title">Add a lab result</h2><p>Enter the result as it appears on your report.</p></div><button type="button" class="close-button" id="close-dialog" aria-label="Close dialog">×</button></div>
+      <div class="form-grid">
+        <div class="field full"><label for="marker">Test or marker *</label><input id="marker" name="marker" list="marker-options" placeholder="e.g. HbA1c, LDL cholesterol, blood pressure" required maxlength="70"><datalist id="marker-options"><option value="HbA1c"><option value="Blood glucose"><option value="Blood pressure"><option value="Total cholesterol"><option value="LDL cholesterol"><option value="HDL cholesterol"><option value="Triglycerides"><option value="Creatinine"></datalist></div>
+        <div class="field"><label for="value">Value *</label><input id="value" name="value" inputmode="decimal" placeholder="e.g. 6.4" required maxlength="30"></div>
+        <div class="field"><label for="unit">Unit</label><input id="unit" name="unit" placeholder="e.g. %, mg/dL" maxlength="24"></div>
+        <div class="field"><label for="date">Test date *</label><input id="date" name="date" type="date" required></div>
+        <div class="field"><label for="lab">Lab or hospital</label><input id="lab" name="lab" placeholder="Optional" maxlength="80"></div>
+        <div class="field full"><label for="reference">Reference range (as printed)</label><input id="reference" name="reference" placeholder="Optional — copy from your report" maxlength="80"><span class="field-hint">Reference ranges can vary between labs. Recording the original helps your clinician compare accurately.</span></div>
+        <div class="field full"><label for="notes">Notes</label><textarea id="notes" name="notes" placeholder="Optional context to discuss at your appointment" maxlength="300"></textarea></div>
+      </div>
+      <p class="form-error" id="form-error" role="alert"></p>
+      <div class="dialog-actions"><button type="button" class="button button-light" id="cancel-dialog">Cancel</button><button type="submit" class="button button-primary">Save result</button></div>
+    </form>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+      var STORE_KEY = "wellnote-results-v1";
+      var REPORT_KEY = "wellnote-reports-v1";
+      var storageError = false;
+      var results = loadJson(STORE_KEY, []);
+      var reportNames = loadJson(REPORT_KEY, []);
+      var activeReports = [];
+      var toastTimer;
+      var pageNames = { overview: "Overview", results: "Lab results", reports: "Reports", visit: "Visit summary" };
+      var icons = {
+        chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 5-6"/></svg>',
+        file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>'
+      };
+
+      function loadJson(key, fallback) {
+        try {
+          var raw = localStorage.getItem(key);
+          if (raw === null) return fallback;
+          var parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) throw new Error("Saved data is not a list.");
+          return parsed;
+        } catch (error) {
+          storageError = true;
+          showToast("Couldn't read saved data in this browser. Export or clear it before making changes.");
+          return fallback;
+        }
+      }
+
+      function saveJson(key, value) {
+        if (storageError) {
+          showToast("Saved data could not be read, so changes were not saved.");
+          return false;
+        }
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+          return true;
+        } catch (error) {
+          showToast("Couldn't save on this device. Check browser storage and try again.");
+          return false;
+        }
+      }
+
+      function escapeHtml(value) {
+        return String(value == null ? "" : value).replace(/[&<>"']/g, function (char) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+        });
+      }
+
+      function formatDate(value) {
+        if (!value) return "—";
+        var date = new Date(value + "T12:00:00");
+        return isNaN(date.getTime()) ? "—" : date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+      }
+
+      function sortedResults(list, direction) {
+        return list.slice().sort(function (a, b) {
+          return direction === "oldest" ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date);
+        });
+      }
+
+      function showToast(message) {
+        var toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 2800);
+      }
+
+      function navigate(name) {
+        if (!pageNames[name]) return;
+        document.querySelectorAll(".page").forEach(function (page) { page.classList.toggle("active", page.id === "page-" + name); });
+        document.querySelectorAll("[data-page]").forEach(function (button) { button.classList.toggle("active", button.getAttribute("data-page") === name); });
+        document.getElementById("crumb").textContent = pageNames[name];
+        render();
+        window.scrollTo(0, 0);
+      }
+
+      function resultRows(list) {
+        if (!list.length) return '<div class="empty-row">No results match this filter.</div>';
+        return '<div class="result-row header"><span>Test</span><span>Value</span><span>Date</span><span>Lab</span></div>' + list.map(function (item) {
+          return '<div class="result-row"><span class="result-name">' + escapeHtml(item.marker) + (item.notes ? '<span class="result-detail">' + escapeHtml(item.notes) + '</span>' : "") + '</span><span class="result-value">' + escapeHtml(item.value) + (item.unit ? " " + escapeHtml(item.unit) : "") + (item.reference ? '<span class="result-detail">Range: ' + escapeHtml(item.reference) + '</span>' : "") + '</span><span class="result-date">' + formatDate(item.date) + '</span><span class="result-lab">' + escapeHtml(item.lab || "—") + '</span></div>';
+        }).join("");
+      }
+
+      function renderChart() {
+        var holder = document.getElementById("chart-holder");
+        var select = document.getElementById("trend-select");
+        var markers = Array.from(new Set(results.map(function (result) { return result.marker; }))).sort(function (a, b) { return a.localeCompare(b); });
+        var previous = select.value;
+        select.innerHTML = '<option value="">Choose a marker</option>' + markers.map(function (marker) { return '<option value="' + escapeHtml(marker) + '">' + escapeHtml(marker) + '</option>'; }).join("");
+        if (markers.indexOf(previous) >= 0) select.value = previous;
+        var selected = select.value;
+        var points = results.filter(function (result) { return result.marker === selected; }).map(function (item) {
+          return { date: item.date, number: Number(String(item.value).replace(",", ".")), display: item.value };
+        }).filter(function (point) { return isFinite(point.number); }).sort(function (a, b) { return a.date.localeCompare(b.date); });
+        if (!selected || !points.length) {
+          holder.innerHTML = '<div class="chart-empty">' + icons.chart + '<strong>' + (selected ? "Values need to be numeric to chart" : "Your timeline starts here") + '</strong><span>' + (selected ? "Add a numeric result to see it plotted." : "Add at least one numeric result to see a trend.") + '</span></div>';
+          return;
+        }
+        var width = 560, height = 205, left = 44, right = 18, top = 14, bottom = 32;
+        var min = Math.min.apply(null, points.map(function (point) { return point.number; }));
+        var max = Math.max.apply(null, points.map(function (point) { return point.number; }));
+        var spread = max - min || Math.max(Math.abs(max) * .12, 1);
+        min -= spread * .18;
+        max += spread * .18;
+        var x = function (index) { return points.length === 1 ? (left + width - right) / 2 : left + index * (width - left - right) / (points.length - 1); };
+        var y = function (number) { return top + (max - number) * (height - top - bottom) / (max - min); };
+        var coords = points.map(function (point, index) { return [x(index), y(point.number)]; });
+        var line = coords.map(function (coord, index) { return (index ? "L" : "M") + coord[0].toFixed(1) + "," + coord[1].toFixed(1); }).join(" ");
+        var area = line + " L" + coords[coords.length - 1][0].toFixed(1) + "," + (height - bottom) + " L" + coords[0][0].toFixed(1) + "," + (height - bottom) + " Z";
+        var grid = [0, 1, 2, 3].map(function (index) {
+          var gy = top + index * (height - top - bottom) / 3;
+          var value = max - index * (max - min) / 3;
+          return '<line class="chart-grid" x1="' + left + '" x2="' + (width - right) + '" y1="' + gy + '" y2="' + gy + '"/><text class="chart-text" x="' + (left - 7) + '" y="' + (gy + 3) + '" text-anchor="end">' + escapeHtml(Number(value.toPrecision(3))) + '</text>';
+        }).join("");
+        var dots = points.map(function (point, index) {
+          return '<circle class="chart-dot" cx="' + coords[index][0] + '" cy="' + coords[index][1] + '" r="4"><title>' + escapeHtml(formatDate(point.date) + ": " + point.display) + '</title></circle>';
+        }).join("");
+        var labels = points.map(function (point, index) {
+          if (points.length > 5 && index !== 0 && index !== points.length - 1 && index % Math.ceil(points.length / 4) !== 0) return "";
+          return '<text class="chart-text" x="' + coords[index][0] + '" y="' + (height - 8) + '" text-anchor="middle">' + escapeHtml(new Date(point.date + "T12:00:00").toLocaleDateString(undefined, { month: "short", year: "2-digit" })) + '</text>';
+        }).join("");
+        holder.innerHTML = '<div class="chart-wrap"><svg viewBox="0 0 ' + width + " " + height + '" role="img" aria-label="' + escapeHtml(selected) + ' values plotted over time"><defs><linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#6eaa88" stop-opacity=".2"/><stop offset="100%" stop-color="#6eaa88" stop-opacity="0"/></linearGradient></defs>' + grid + '<path class="chart-area" d="' + area + '"/><path class="chart-line" d="' + line + '"/>' + dots + labels + '</svg></div>';
+      }
+
+      function renderSummary() {
+        var sorted = sortedResults(results, "newest");
+        var grouped = {};
+        sorted.forEach(function (item) { (grouped[item.marker] = grouped[item.marker] || []).push(item); });
+        var groups = Object.keys(grouped).sort(function (a, b) { return a.localeCompare(b); }).map(function (marker) {
+          return '<div class="summary-group"><h3>' + escapeHtml(marker) + '</h3>' + resultRows(grouped[marker]) + '</div>';
+        }).join("");
+        document.getElementById("summary-sheet").innerHTML =
+          '<div class="summary-top"><div><h2>Health visit summary</h2><p>Prepared ' + escapeHtml(new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })) + ' · ' + results.length + ' result' + (results.length === 1 ? "" : "s") + ' recorded</p></div>' + icons.file + '</div>' +
+          (results.length ? groups : '<div class="empty-state" style="padding:34px 15px"><div class="empty-icon">' + icons.chart + '</div><h2>No results added yet</h2><p>Add lab values to build a summary for your next appointment.</p></div>') +
+          '<div class="summary-note"><h3>Questions / notes for my clinician</h3><p>What do these results mean for me? · Are there changes I should discuss? · Please bring the original lab reports for reference.</p></div>' +
+          '<div class="data-actions"><button class="button button-light" id="export-data">Export my data</button><button class="button button-light" id="clear-data">Clear all local data</button></div>' +
+          '<p style="margin:15px 0 0;color:var(--muted);font-size:9px;line-height:1.6">Values and reference ranges shown as entered. Please verify against original reports. This summary does not provide medical advice or interpretation.</p>';
+      }
+
+      function renderReports() {
+        document.getElementById("report-count").textContent = reportNames.length + " file" + (reportNames.length === 1 ? "" : "s");
+        var list = document.getElementById("report-list");
+        if (!reportNames.length) {
+          list.innerHTML = '<div class="panel empty-state"><div class="empty-icon">' + icons.file + '</div><h2>No reports added</h2><p>Select a PDF or image report to open it in this tab. Its filename is saved locally; the file itself is not retained.</p><label for="report-upload" class="button button-light">Choose a report</label></div>';
+          return;
+        }
+        list.innerHTML = reportNames.map(function (name, index) {
+          var active = activeReports.find(function (item) { return item.name === name; });
+          return '<div class="report-card" style="margin-bottom:9px"><div class="file-icon">' + icons.file + '</div><div class="report-info"><strong title="' + escapeHtml(name) + '">' + escapeHtml(name) + '</strong><span>' + (active ? "Available in this tab · not yet read by Wellnote" : "Filename saved · select again to open the report") + '</span></div><div class="report-actions">' + (active ? '<button class="icon-button" data-open-report="' + index + '" aria-label="Open ' + escapeHtml(name) + '" title="Open report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3h7v7m-1-6-9 9"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></button>' : "") + '<button class="icon-button" data-remove-report="' + index + '" aria-label="Remove ' + escapeHtml(name) + '" title="Remove from list">×</button></div></div>';
+        }).join("");
+      }
+
+      function render() {
+        results = results.filter(function (item) { return item && typeof item.marker === "string" && typeof item.value === "string" && typeof item.date === "string"; });
+        var markerSet = Array.from(new Set(results.map(function (item) { return item.marker; }))).sort(function (a, b) { return a.localeCompare(b); });
+        var filter = document.getElementById("result-filter");
+        var previous = filter.value;
+        filter.innerHTML = '<option value="">All markers</option>' + markerSet.map(function (marker) { return '<option value="' + escapeHtml(marker) + '">' + escapeHtml(marker) + '</option>'; }).join("");
+        if (markerSet.indexOf(previous) >= 0) filter.value = previous;
+        document.getElementById("stat-count").textContent = String(results.length);
+        document.getElementById("stat-markers").textContent = String(markerSet.length);
+        var latest = results.slice().sort(function (a, b) { return b.date.localeCompare(a.date); })[0];
+        document.getElementById("stat-updated").textContent = latest ? formatDate(latest.date) : "—";
+        document.getElementById("recent-results").innerHTML = results.length ? '<div class="result-list">' + resultRows(sortedResults(results, "newest").slice(0, 4)) + '</div>' : '<div class="result-list"><div class="empty-state"><div class="empty-icon">' + icons.chart + '</div><h2>Your results, all together</h2><p>Add your first value from a blood test. Enter it as printed, including the unit and lab reference range if available.</p><button class="button button-primary" data-add><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Add your first result</button></div></div>';
+        var filtered = results.filter(function (item) { return !filter.value || item.marker === filter.value; });
+        document.getElementById("all-results").innerHTML = '<div class="result-list">' + resultRows(sortedResults(filtered, document.getElementById("sort-order").value)) + '</div>';
+        renderChart();
+        renderSummary();
+        renderReports();
+      }
+
+      function openDialog() {
+        var form = document.getElementById("result-form");
+        form.reset();
+        form.elements.date.value = new Date().toISOString().slice(0, 10);
+        document.getElementById("form-error").classList.remove("visible");
+        document.getElementById("result-dialog").classList.add("open");
+        document.getElementById("marker").focus();
+      }
+
+      function closeDialog() {
+        document.getElementById("result-dialog").classList.remove("open");
+      }
+
+      document.addEventListener("click", function (event) {
+        var pageButton = event.target.closest("[data-page]");
+        if (pageButton) { navigate(pageButton.getAttribute("data-page")); return; }
+        var addButton = event.target.closest("[data-add]");
+        if (addButton) { openDialog(); return; }
+        var goButton = event.target.closest("[data-go]");
+        if (goButton) { navigate(goButton.getAttribute("data-go")); return; }
+        if (event.target.closest("#export-data")) {
+          if (storageError) {
+            showToast("Saved data could not be read, so an export isn't available.");
+            return;
+          }
+          var exportBlob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), results: results, reportFilenames: reportNames }, null, 2)], { type: "application/json" });
+          var exportUrl = URL.createObjectURL(exportBlob);
+          var download = document.createElement("a");
+          download.href = exportUrl;
+          download.download = "wellnote-data-" + new Date().toISOString().slice(0, 10) + ".json";
+          document.body.appendChild(download);
+          download.click();
+          download.remove();
+          URL.revokeObjectURL(exportUrl);
+          showToast("Your data export was downloaded to this device.");
+          return;
+        }
+        if (event.target.closest("#clear-data")) {
+          if (!window.confirm("Clear all lab results and saved report filenames from this browser? This cannot be undone.")) return;
+          try {
+            localStorage.removeItem(STORE_KEY);
+            localStorage.removeItem(REPORT_KEY);
+            activeReports.forEach(function (item) { URL.revokeObjectURL(item.url); });
+            activeReports = [];
+            results = [];
+            reportNames = [];
+            storageError = false;
+            render();
+            showToast("Your local data was cleared.");
+          } catch (error) {
+            showToast("Couldn't clear saved data in this browser. Please check browser storage settings.");
+          }
+          return;
+        }
+        var removeButton = event.target.closest("[data-remove-report]");
+        if (removeButton) {
+          var index = Number(removeButton.getAttribute("data-remove-report"));
+          reportNames.splice(index, 1);
+          activeReports = activeReports.filter(function (item) { return reportNames.indexOf(item.name) >= 0; });
+          if (saveJson(REPORT_KEY, reportNames)) renderReports();
+          return;
+        }
+        var openButton = event.target.closest("[data-open-report]");
+        if (openButton) {
+          var selected = activeReports.find(function (item) { return item.name === reportNames[Number(openButton.getAttribute("data-open-report"))]; });
+          if (selected) window.open(selected.url, "_blank", "noopener");
+        }
+      });
+
+      document.getElementById("result-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        var form = event.currentTarget;
+        var data = new FormData(form);
+        var marker = String(data.get("marker") || "").trim();
+        var value = String(data.get("value") || "").trim();
+        var date = String(data.get("date") || "");
+        var error = document.getElementById("form-error");
+        if (!marker || !value || !date || isNaN(new Date(date + "T12:00:00").getTime())) {
+          error.textContent = "Enter a test name, value, and valid test date.";
+          error.classList.add("visible");
+          return;
+        }
+        var previous = results;
+        results = results.concat([{
+          id: (window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2),
+          marker: marker,
+          value: value,
+          unit: String(data.get("unit") || "").trim(),
+          date: date,
+          lab: String(data.get("lab") || "").trim(),
+          reference: String(data.get("reference") || "").trim(),
+          notes: String(data.get("notes") || "").trim()
+        }]);
+        if (!saveJson(STORE_KEY, results)) { results = previous; return; }
+        closeDialog();
+        render();
+        showToast("Result saved on this device.");
+      });
+
+      document.getElementById("close-dialog").addEventListener("click", closeDialog);
+      document.getElementById("cancel-dialog").addEventListener("click", closeDialog);
+      document.getElementById("result-dialog").addEventListener("click", function (event) { if (event.target === event.currentTarget) closeDialog(); });
+      document.addEventListener("keydown", function (event) { if (event.key === "Escape") closeDialog(); });
+      document.getElementById("trend-select").addEventListener("change", renderChart);
+      document.getElementById("result-filter").addEventListener("change", render);
+      document.getElementById("sort-order").addEventListener("change", render);
+      document.getElementById("print-summary").addEventListener("click", function () { window.print(); });
+
+      document.getElementById("report-upload").addEventListener("change", function (event) {
+        var files = Array.from(event.target.files || []);
+        if (!files.length) return;
+        var accepted = files.filter(function (file) { return file.type === "application/pdf" || ["image/png", "image/jpeg", "image/webp"].indexOf(file.type) >= 0 || /\.pdf$/i.test(file.name); });
+        if (!accepted.length) { showToast("Choose a PDF or image file."); event.target.value = ""; return; }
+        accepted.forEach(function (file) {
+          var duplicate = reportNames.indexOf(file.name) >= 0;
+          if (!duplicate) reportNames.push(file.name);
+          var old = activeReports.find(function (item) { return item.name === file.name; });
+          if (old) URL.revokeObjectURL(old.url);
+          activeReports = activeReports.filter(function (item) { return item.name !== file.name; });
+          activeReports.push({ name: file.name, url: URL.createObjectURL(file) });
+        });
+        if (saveJson(REPORT_KEY, reportNames)) {
+          renderReports();
+          showToast("Report opened locally. Wellnote doesn't extract values from it yet.");
+        }
+        event.target.value = "";
+      });
+
+      window.addEventListener("beforeunload", function () {
+        activeReports.forEach(function (item) { URL.revokeObjectURL(item.url); });
+      });
+
+      render();
+    }());
+  </script>
+</body>
+</html>
