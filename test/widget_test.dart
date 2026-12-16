@@ -15,7 +15,11 @@ class _PassingAuthenticator implements DeviceAuthenticator {
   Future<bool> isDeviceSupported() async => true;
 }
 
-Future<void> _pumpWellnote(WidgetTester tester, {Locale? locale}) async {
+Future<void> _pumpWellnote(
+  WidgetTester tester, {
+  Locale? locale,
+  bool dismissGuide = true,
+}) async {
   final vault = HealthVault(keyStorage: MemoryVaultKeyStorage());
   await tester.pumpWidget(
     WellnoteApp(
@@ -35,6 +39,10 @@ Future<void> _pumpWellnote(WidgetTester tester, {Locale? locale}) async {
     await tester.tap(find.byType(FilledButton).first);
     await tester.pumpAndSettle();
   }
+  if (dismissGuide && find.byType(Dialog).evaluate().isNotEmpty) {
+    await tester.tap(find.byType(TextButton).first);
+    await tester.pumpAndSettle();
+  }
 }
 
 void main() {
@@ -52,6 +60,55 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('No numeric results to chart'), findsOneWidget);
+  });
+
+  testWidgets('first-use guide explains profiles and all four tabs', (
+    tester,
+  ) async {
+    await _pumpWellnote(tester, dismissGuide: false);
+
+    expect(find.text('A quick tour'), findsOneWidget);
+    final guide = find.byType(Dialog);
+    expect(
+      find.descendant(of: guide, matching: find.text('Profiles and overview')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: guide,
+        matching: find.textContaining('separate logins'),
+      ),
+      findsOneWidget,
+    );
+
+    for (final title in ['Lab results', 'Trends', 'Visit summary']) {
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: guide, matching: find.text(title)),
+        findsOneWidget,
+      );
+    }
+
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    final preferences = await SharedPreferences.getInstance();
+    expect(preferences.getBool('wellnote.app-guide-seen.v1'), isTrue);
+  });
+
+  testWidgets('app guide can be reopened from the options menu', (
+    tester,
+  ) async {
+    await _pumpWellnote(tester);
+
+    await tester.tap(find.byTooltip('More options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tabs & profiles'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('A quick tour'), findsOneWidget);
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('offers CSV import when the profile already has results', (
@@ -135,18 +192,27 @@ void main() {
 
   testWidgets('uses each requested app locale', (tester) async {
     const localizedHeadlines = [
-      (Locale('pt', 'BR'), 'Reúna seus registros'),
-      (Locale('pt', 'PT'), 'Reúna os seus registos'),
-      (Locale('es', 'ES'), 'Reúne tus informes'),
-      (Locale('zh', 'CN'), '汇总您的检验记录'),
+      (Locale('pt', 'BR'), 'Reúna seus registros', 'Perfis e visão geral'),
+      (Locale('pt', 'PT'), 'Reúna os seus registos', 'Perfis e visão geral'),
+      (Locale('es', 'ES'), 'Reúne tus informes', 'Perfiles y resumen'),
+      (Locale('zh', 'CN'), '汇总您的检验记录', '档案与概览'),
     ];
 
-    for (final (locale, headline) in localizedHeadlines) {
+    for (final (locale, headline, guideTitle) in localizedHeadlines) {
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
       SharedPreferences.setMockInitialValues({});
-      await _pumpWellnote(tester, locale: locale);
+      await _pumpWellnote(tester, locale: locale, dismissGuide: false);
       expect(find.text(headline), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(Dialog),
+          matching: find.text(guideTitle),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.byType(TextButton).first);
+      await tester.pumpAndSettle();
     }
   });
 

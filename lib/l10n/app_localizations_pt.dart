@@ -39,6 +39,59 @@ class AppLocalizationsPt extends AppLocalizations {
   String get visitSummary => 'Resumo da consulta';
 
   @override
+  String get appGuide => 'Separadores e perfis';
+
+  @override
+  String get appGuideTitle => 'Um guia rápido';
+
+  @override
+  String get appGuideProfilesTitle => 'Perfis e visão geral';
+
+  @override
+  String get appGuideProfilesBody =>
+      'Cada perfil mantém separados os registos de uma pessoa. Use o nome do perfil abaixo do título para mudar ou adicionar perfis. Os perfis são coleções, não contas separadas. A visão geral resume o perfil selecionado.';
+
+  @override
+  String get appGuideResultsTitle => 'Resultados de análises';
+
+  @override
+  String get appGuideResultsBody =>
+      'Pesquise a lista completa do perfil selecionado. Adicione um resultado ou importe um CSV aqui; a importação é feita para o perfil selecionado.';
+
+  @override
+  String get appGuideTrendsTitle => 'Tendências';
+
+  @override
+  String get appGuideTrendsBody =>
+      'Acompanhe uma análise numérica ao longo do tempo. O gráfico mostra apenas resultados com a mesma unidade e não os interpreta.';
+
+  @override
+  String get appGuideVisitTitle => 'Resumo da consulta';
+
+  @override
+  String get appGuideVisitBody =>
+      'Veja os resultados deste perfil agrupados por análise, dos mais recentes aos mais antigos. Copie o resumo ou exporte um PDF para a consulta.';
+
+  @override
+  String get appGuideSkip => 'Ignorar';
+
+  @override
+  String get appGuideNext => 'Seguinte';
+
+  @override
+  String get appGuideDone => 'Concluir';
+
+  @override
+  String appGuideStep(int current, int total) {
+    return 'Página $current de $total';
+  }
+
+  @override
+  String appGuideSaveFailed(String error) {
+    return 'Não foi possível guardar a preferência do guia: $error';
+  }
+
+  @override
   String get savedOnPhone => '· Guardado neste telemóvel';
 
   @override
@@ -617,6 +670,59 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get visitSummary => 'Resumo da consulta';
 
   @override
+  String get appGuide => 'Abas e perfis';
+
+  @override
+  String get appGuideTitle => 'Um guia rápido';
+
+  @override
+  String get appGuideProfilesTitle => 'Perfis e visão geral';
+
+  @override
+  String get appGuideProfilesBody =>
+      'Cada perfil mantém separados os registros de uma pessoa. Use o nome do perfil abaixo do título para trocar ou adicionar perfis. Perfis são coleções, não contas separadas. A visão geral resume o perfil selecionado.';
+
+  @override
+  String get appGuideResultsTitle => 'Resultados de exames';
+
+  @override
+  String get appGuideResultsBody =>
+      'Pesquise a lista completa do perfil selecionado. Adicione um resultado ou importe um CSV aqui; a importação vai para o perfil selecionado.';
+
+  @override
+  String get appGuideTrendsTitle => 'Tendências';
+
+  @override
+  String get appGuideTrendsBody =>
+      'Acompanhe um exame numérico ao longo do tempo. O gráfico mostra apenas resultados com a mesma unidade e não os interpreta.';
+
+  @override
+  String get appGuideVisitTitle => 'Resumo da consulta';
+
+  @override
+  String get appGuideVisitBody =>
+      'Veja os resultados deste perfil agrupados por exame, dos mais recentes aos mais antigos. Copie o resumo ou exporte um PDF para a consulta.';
+
+  @override
+  String get appGuideSkip => 'Pular';
+
+  @override
+  String get appGuideNext => 'Avançar';
+
+  @override
+  String get appGuideDone => 'Concluir';
+
+  @override
+  String appGuideStep(int current, int total) {
+    return 'Página $current de $total';
+  }
+
+  @override
+  String appGuideSaveFailed(String error) {
+    return 'Não foi possível salvar a preferência do guia: $error';
+  }
+
+  @override
   String get savedOnPhone => '· Salvo neste celular';
 
   @override
@@ -1193,6 +1299,59 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get visitSummary => 'Resumo da consulta';
+
+  @override
+  String get appGuide => 'Separadores e perfis';
+
+  @override
+  String get appGuideTitle => 'Um guia rápido';
+
+  @override
+  String get appGuideProfilesTitle => 'Perfis e visão geral';
+
+  @override
+  String get appGuideProfilesBody =>
+      'Cada perfil mantém separados os registos de uma pessoa. Use o nome do perfil abaixo do título para mudar ou adicionar perfis. Os perfis são coleções, não contas separadas. A visão geral resume o perfil selecionado.';
+
+  @override
+  String get appGuideResultsTitle => 'Resultados de análises';
+
+  @override
+  String get appGuideResultsBody =>
+      'Pesquise a lista completa do perfil selecionado. Adicione um resultado ou importe um CSV aqui; a importação é feita para o perfil selecionado.';
+
+  @override
+  String get appGuideTrendsTitle => 'Tendências';
+
+  @override
+  String get appGuideTrendsBody =>
+      'Acompanhe uma análise numérica ao longo do tempo. O gráfico mostra apenas resultados com a mesma unidade e não os interpreta.';
+
+  @override
+  String get appGuideVisitTitle => 'Resumo da consulta';
+
+  @override
+  String get appGuideVisitBody =>
+      'Veja os resultados deste perfil agrupados por análise, dos mais recentes aos mais antigos. Copie o resumo ou exporte um PDF para a consulta.';
+
+  @override
+  String get appGuideSkip => 'Ignorar';
+
+  @override
+  String get appGuideNext => 'Seguinte';
+
+  @override
+  String get appGuideDone => 'Concluir';
+
+  @override
+  String appGuideStep(int current, int total) {
+    return 'Página $current de $total';
+  }
+
+  @override
+  String appGuideSaveFailed(String error) {
+    return 'Não foi possível guardar a preferência do guia: $error';
+  }
 
   @override
   String get savedOnPhone => '· Guardado neste telemóvel';

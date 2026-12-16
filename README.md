@@ -28,7 +28,8 @@ Wellnote is an Android-first, offline lab-results tracker built with Flutter.
    European Portuguese, Spanish (Spain), or Simplified Chinese (Mandarin), or
    select **Use device language**. The language choice is saved on the device.
    Use **More options** to switch between light and dark themes; that choice is
-   saved too.
+   saved too. Reopen the in-app explanation of profiles and tabs from
+   **More options → Tabs & profiles**.
 7. In **Visit summary**, choose **Export PDF**, confirm, then choose whether to
    save the PDF to the device, share it, or print it. The PDF contains the
    selected profile's results, grouped by exam with the newest dates first,
@@ -39,6 +40,23 @@ Wellnote is an Android-first, offline lab-results tracker built with Flutter.
    profiles. Restore it on this or another device with **Restore encrypted
    backup** and the recovery phrase. Restore merges data and skips matching
    results; it does not replace existing records.
+
+## Build for Google Play
+
+1. Create an upload keystore outside the project folder and configure its
+   credentials in `android/key.properties`. Keep both files private; the
+   keystore cannot be committed or shared.
+2. Build the signed Android App Bundle:
+
+   ```powershell
+   flutter build appbundle --release
+   ```
+
+3. Upload `build\app\outputs\bundle\release\app-release.aab` in Play Console
+   and enroll in Play App Signing. The application ID is
+   `com.christianpeixoto.wellnote`.
+4. Increase the build number after `+` in `pubspec.yaml` for every subsequent
+   Play release.
 
 The CSV needs `date`, `marker`, and `value` columns. `unit`, `lab`, `reference`,
 and `notes` are optional. Dates use `YYYY-MM-DD`; quoted CSV fields and commas

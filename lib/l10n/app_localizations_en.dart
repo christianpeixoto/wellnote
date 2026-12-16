@@ -39,6 +39,59 @@ class AppLocalizationsEn extends AppLocalizations {
   String get visitSummary => 'Visit summary';
 
   @override
+  String get appGuide => 'Tabs & profiles';
+
+  @override
+  String get appGuideTitle => 'A quick tour';
+
+  @override
+  String get appGuideProfilesTitle => 'Profiles and overview';
+
+  @override
+  String get appGuideProfilesBody =>
+      'Each profile keeps one person\'s records separate. Switch or add profiles using the profile name under the page title. Profiles are collections, not separate logins. Overview is a snapshot of the selected profile.';
+
+  @override
+  String get appGuideResultsTitle => 'Lab results';
+
+  @override
+  String get appGuideResultsBody =>
+      'Search the selected profile\'s full list. Add a result or import a CSV here; imports go to the selected profile.';
+
+  @override
+  String get appGuideTrendsTitle => 'Trends';
+
+  @override
+  String get appGuideTrendsBody =>
+      'Follow one numeric test over time. Only results with matching units are charted; charts don\'t interpret results.';
+
+  @override
+  String get appGuideVisitTitle => 'Visit summary';
+
+  @override
+  String get appGuideVisitBody =>
+      'See this profile\'s results grouped by test, newest first. Copy the summary or export it as a PDF for an appointment.';
+
+  @override
+  String get appGuideSkip => 'Skip';
+
+  @override
+  String get appGuideNext => 'Next';
+
+  @override
+  String get appGuideDone => 'Done';
+
+  @override
+  String appGuideStep(int current, int total) {
+    return 'Page $current of $total';
+  }
+
+  @override
+  String appGuideSaveFailed(String error) {
+    return 'Could not save the app guide preference: $error';
+  }
+
+  @override
   String get savedOnPhone => '· Saved on this phone';
 
   @override

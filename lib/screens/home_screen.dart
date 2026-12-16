@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/lab_result.dart';
@@ -35,6 +36,8 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  static const _appGuideSeenKey = 'wellnote.app-guide-seen.v1';
+
   static const _languageOptions =
       <({String code, Locale locale, String label})>[
         (code: 'en', locale: Locale('en'), label: 'English'),
@@ -61,6 +64,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int _tabIndex = 0;
   bool _loading = true;
   bool _busy = false;
+  bool _guideCheckScheduled = false;
   String? _loadError;
   String? _selectedTrend;
   String _searchQuery = '';
@@ -102,6 +106,12 @@ class _HomeScreenState extends State<HomeScreen> {
         _loadError = null;
         _keepTrendSelection();
       });
+      if (!_guideCheckScheduled) {
+        _guideCheckScheduled = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _showAppGuideIfNeeded();
+        });
+      }
     } catch (error) {
       if (!mounted) return;
       setState(() {
@@ -198,6 +208,68 @@ class _HomeScreenState extends State<HomeScreen> {
       _addProfile();
     } else {
       _switchProfile(value);
+    }
+  }
+
+  Future<void> _showAppGuideIfNeeded() async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      if (!mounted || preferences.getBool(_appGuideSeenKey) == true) return;
+      await _showAppGuide(preferences);
+    } catch (error) {
+      if (mounted) {
+        _showMessage(_strings.appGuideSaveFailed(error.toString()));
+      }
+    }
+  }
+
+  Future<void> _showAppGuideSafely() async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      await _showAppGuide(preferences);
+    } catch (error) {
+      if (mounted) {
+        _showMessage(_strings.appGuideSaveFailed(error.toString()));
+      }
+    }
+  }
+
+  Future<void> _showAppGuide(SharedPreferences preferences) async {
+    await showDialog<void>(
+      context: context,
+      builder: (context) => _AppGuideDialog(
+        title: _strings.appGuideTitle,
+        skipLabel: _strings.appGuideSkip,
+        nextLabel: _strings.appGuideNext,
+        doneLabel: _strings.appGuideDone,
+        stepLabel: _strings.appGuideStep,
+        pages: [
+          _GuidePage(
+            icon: Icons.people_outline,
+            title: _strings.appGuideProfilesTitle,
+            body: _strings.appGuideProfilesBody,
+          ),
+          _GuidePage(
+            icon: Icons.biotech_outlined,
+            title: _strings.appGuideResultsTitle,
+            body: _strings.appGuideResultsBody,
+          ),
+          _GuidePage(
+            icon: Icons.show_chart,
+            title: _strings.appGuideTrendsTitle,
+            body: _strings.appGuideTrendsBody,
+          ),
+          _GuidePage(
+            icon: Icons.assignment_outlined,
+            title: _strings.appGuideVisitTitle,
+            body: _strings.appGuideVisitBody,
+          ),
+        ],
+      ),
+    );
+    final saved = await preferences.setBool(_appGuideSeenKey, true);
+    if (!saved) {
+      throw StateError('The app guide preference could not be saved.');
     }
   }
 
@@ -970,8 +1042,10 @@ class _HomeScreenState extends State<HomeScreen> {
               if (value == 'backup-restore') _restoreEncryptedBackup();
               if (value == 'theme') _toggleTheme();
               if (value == 'language') _showLanguagePicker();
+              if (value == 'app-guide') _showAppGuideSafely();
             },
             itemBuilder: (context) => [
+              PopupMenuItem(value: 'app-guide', child: Text(_strings.appGuide)),
               PopupMenuItem(
                 value: 'privacy',
                 child: Text(_strings.privacyStorage),
@@ -1621,6 +1695,169 @@ class _HomeScreenState extends State<HomeScreen> {
       ],
     ),
   );
+}
+
+class _GuidePage {
+  const _GuidePage({
+    required this.icon,
+    required this.title,
+    required this.body,
+  });
+
+  final IconData icon;
+  final String title;
+  final String body;
+}
+
+class _AppGuideDialog extends StatefulWidget {
+  const _AppGuideDialog({
+    required this.title,
+    required this.skipLabel,
+    required this.nextLabel,
+    required this.doneLabel,
+    required this.stepLabel,
+    required this.pages,
+  });
+
+  final String title;
+  final String skipLabel;
+  final String nextLabel;
+  final String doneLabel;
+  final String Function(int current, int total) stepLabel;
+  final List<_GuidePage> pages;
+
+  @override
+  State<_AppGuideDialog> createState() => _AppGuideDialogState();
+}
+
+class _AppGuideDialogState extends State<_AppGuideDialog> {
+  final _pageController = PageController();
+  int _pageIndex = 0;
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isLastPage = _pageIndex == widget.pages.length - 1;
+
+    return Dialog(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 440),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  widget.title,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: LinearProgressIndicator(
+                      value: (_pageIndex + 1) / widget.pages.length,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    widget.stepLabel(_pageIndex + 1, widget.pages.length),
+                    style: theme.textTheme.labelMedium,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                height: 210,
+                child: PageView.builder(
+                  controller: _pageController,
+                  itemCount: widget.pages.length,
+                  onPageChanged: (index) => setState(() => _pageIndex = index),
+                  itemBuilder: (context, index) {
+                    final page = widget.pages[index];
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Center(
+                        child: SingleChildScrollView(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              CircleAvatar(
+                                radius: 32,
+                                backgroundColor:
+                                    theme.colorScheme.primaryContainer,
+                                foregroundColor:
+                                    theme.colorScheme.onPrimaryContainer,
+                                child: Icon(page.icon, size: 32),
+                              ),
+                              const SizedBox(height: 18),
+                              Text(
+                                page.title,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                page.body,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: Text(widget.skipLabel),
+                  ),
+                  FilledButton(
+                    onPressed: () {
+                      if (isLastPage) {
+                        Navigator.pop(context);
+                      } else {
+                        _pageController.nextPage(
+                          duration: const Duration(milliseconds: 220),
+                          curve: Curves.easeOut,
+                        );
+                      }
+                    },
+                    child: Text(
+                      isLastPage ? widget.doneLabel : widget.nextLabel,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 enum _PdfExportAction { save, share, print }

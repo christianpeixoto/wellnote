@@ -160,6 +160,96 @@ abstract class AppLocalizations {
   /// **'Visit summary'**
   String get visitSummary;
 
+  /// No description provided for @appGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Tabs & profiles'**
+  String get appGuide;
+
+  /// No description provided for @appGuideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A quick tour'**
+  String get appGuideTitle;
+
+  /// No description provided for @appGuideProfilesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profiles and overview'**
+  String get appGuideProfilesTitle;
+
+  /// No description provided for @appGuideProfilesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Each profile keeps one person\'s records separate. Switch or add profiles using the profile name under the page title. Profiles are collections, not separate logins. Overview is a snapshot of the selected profile.'**
+  String get appGuideProfilesBody;
+
+  /// No description provided for @appGuideResultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab results'**
+  String get appGuideResultsTitle;
+
+  /// No description provided for @appGuideResultsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the selected profile\'s full list. Add a result or import a CSV here; imports go to the selected profile.'**
+  String get appGuideResultsBody;
+
+  /// No description provided for @appGuideTrendsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trends'**
+  String get appGuideTrendsTitle;
+
+  /// No description provided for @appGuideTrendsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow one numeric test over time. Only results with matching units are charted; charts don\'t interpret results.'**
+  String get appGuideTrendsBody;
+
+  /// No description provided for @appGuideVisitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit summary'**
+  String get appGuideVisitTitle;
+
+  /// No description provided for @appGuideVisitBody.
+  ///
+  /// In en, this message translates to:
+  /// **'See this profile\'s results grouped by test, newest first. Copy the summary or export it as a PDF for an appointment.'**
+  String get appGuideVisitBody;
+
+  /// No description provided for @appGuideSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get appGuideSkip;
+
+  /// No description provided for @appGuideNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get appGuideNext;
+
+  /// No description provided for @appGuideDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get appGuideDone;
+
+  /// No description provided for @appGuideStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {current} of {total}'**
+  String appGuideStep(int current, int total);
+
+  /// No description provided for @appGuideSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the app guide preference: {error}'**
+  String appGuideSaveFailed(String error);
+
   /// No description provided for @savedOnPhone.
   ///
   /// In en, this message translates to:

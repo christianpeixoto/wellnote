@@ -39,6 +39,59 @@ class AppLocalizationsZh extends AppLocalizations {
   String get visitSummary => '就诊摘要';
 
   @override
+  String get appGuide => '标签页与档案说明';
+
+  @override
+  String get appGuideTitle => '快速了解 Wellnote';
+
+  @override
+  String get appGuideProfilesTitle => '档案与概览';
+
+  @override
+  String get appGuideProfilesBody =>
+      '每个档案分别保存一个人的记录。点击页面标题下方的档案名称即可切换或添加档案。档案是独立的记录集合，不是独立账号。概览会显示当前档案的摘要。';
+
+  @override
+  String get appGuideResultsTitle => '检验结果';
+
+  @override
+  String get appGuideResultsBody =>
+      '搜索当前档案中的所有结果，也可以在此添加结果或导入 CSV。导入内容会保存到当前选中的档案。';
+
+  @override
+  String get appGuideTrendsTitle => '趋势';
+
+  @override
+  String get appGuideTrendsBody =>
+      '查看某项数值检验随时间的变化。只有单位相同的结果才会显示在同一图表中；图表不会解读结果。';
+
+  @override
+  String get appGuideVisitTitle => '就诊摘要';
+
+  @override
+  String get appGuideVisitBody =>
+      '按检验项目分组查看当前档案的结果，并按日期从新到旧排列。可复制摘要或导出 PDF 以便就诊时查看。';
+
+  @override
+  String get appGuideSkip => '跳过';
+
+  @override
+  String get appGuideNext => '下一步';
+
+  @override
+  String get appGuideDone => '完成';
+
+  @override
+  String appGuideStep(int current, int total) {
+    return '第 $current 页，共 $total 页';
+  }
+
+  @override
+  String appGuideSaveFailed(String error) {
+    return '无法保存应用指南设置：$error';
+  }
+
+  @override
   String get savedOnPhone => '· 仅保存在此手机';
 
   @override
@@ -562,6 +615,59 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get visitSummary => '就诊摘要';
+
+  @override
+  String get appGuide => '标签页与档案说明';
+
+  @override
+  String get appGuideTitle => '快速了解 Wellnote';
+
+  @override
+  String get appGuideProfilesTitle => '档案与概览';
+
+  @override
+  String get appGuideProfilesBody =>
+      '每个档案分别保存一个人的记录。点击页面标题下方的档案名称即可切换或添加档案。档案是独立的记录集合，不是独立账号。概览会显示当前档案的摘要。';
+
+  @override
+  String get appGuideResultsTitle => '检验结果';
+
+  @override
+  String get appGuideResultsBody =>
+      '搜索当前档案中的所有结果，也可以在此添加结果或导入 CSV。导入内容会保存到当前选中的档案。';
+
+  @override
+  String get appGuideTrendsTitle => '趋势';
+
+  @override
+  String get appGuideTrendsBody =>
+      '查看某项数值检验随时间的变化。只有单位相同的结果才会显示在同一图表中；图表不会解读结果。';
+
+  @override
+  String get appGuideVisitTitle => '就诊摘要';
+
+  @override
+  String get appGuideVisitBody =>
+      '按检验项目分组查看当前档案的结果，并按日期从新到旧排列。可复制摘要或导出 PDF 以便就诊时查看。';
+
+  @override
+  String get appGuideSkip => '跳过';
+
+  @override
+  String get appGuideNext => '下一步';
+
+  @override
+  String get appGuideDone => '完成';
+
+  @override
+  String appGuideStep(int current, int total) {
+    return '第 $current 页，共 $total 页';
+  }
+
+  @override
+  String appGuideSaveFailed(String error) {
+    return '无法保存应用指南设置：$error';
+  }
 
   @override
   String get savedOnPhone => '· 仅保存在此手机';
